@@ -1,29 +1,8 @@
-> **Play it with Asciiverse.** With [av](https://asciiverse.sh), the Asciiverse
-> client:
->
-> Each game installs on its own:
->
-> | Game | With av | From a release archive |
-> |---|---|---|
-> | ATC | `av install atc` | `./atc` |
-> | Battlestar | `av install battlestar` | `./battlestar` |
-> | Cribbage | `av install cribbage` | `./cribbage` |
-> | Dots and Boxes | `av install dab` | `./dab` |
-> | Drop4 | `av install drop4` | `./drop4` |
-> | Go Fish | `av install gofish` | `./gofish` |
-> | Gomoku | `av install gomoku` | `./gomoku` |
-> | Hangman | `av install hangman` | `./hangman` |
-> | Klondike | `av install klondike` | `./klondike` |
-> | Robots | `av install robots` | `./robots` |
-> | Sail | `av install sail` | `./sail` |
-> | Snake | `av install snake` | `./snake` |
-> | Space Pirate Hunt | `av install spirhunt` | `./spirhunt` |
-> | Worm | `av install worm` | `./worm` |
-> | Hunt the Wumpus | `av install wump` | `./wump` |
->
-> Start one with `av play <name>`.
->
-> The original README follows.
+<p align="center"><a href="https://asciiverse.sh"><img src="https://asciiverse.sh/img/logo.png" alt="Asciiverse: where text comes alive" width="396"></a></p>
+
+> Part of [Asciiverse](https://asciiverse.sh), a free collection of over 400 terminal games and programs, old and new, installed and launched by one small client, [av](https://asciiverse.sh/get-av.html). To play one: `av install atc` (also `battlestar`, `cribbage`, `dab`, `drop4`, `gofish` and 9 more)
+
+The original README follows.
 
 # BSD-GAMES
 
