@@ -8,8 +8,9 @@
 # Linux builds run in Alpine and link ncurses statically, so the binaries
 # carry the -musl triple that av looks for first and need no libncurses on
 # the player's machine. macOS links the system ncurses, which every Mac
-# has. No Windows build yet: the shared code uses flock, readv and POSIX
-# signals, which need a port first.
+# has. Windows x64 and ARM64 build in MSYS2 (UCRT64 gcc, CLANGARM64
+# clang) against PDCurses, linked statically, with asciiverse/windows/
+# standing in for the POSIX calls MinGW lacks; their archives are .zip.
 
 name: release
 
@@ -84,8 +85,47 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-gnu, runner: windows-2025, sys: UCRT64, pkg: mingw-w64-ucrt-x86_64, cc: gcc }
+          - { target: aarch64-pc-windows-gnu, runner: windows-11-arm, sys: CLANGARM64, pkg: mingw-w64-clang-aarch64, cc: clang }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - run: git config --global core.autocrlf false
+        shell: pwsh
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.sys }}
+          update: false
+          install: git make zip ${{ matrix.pkg }}-${{ matrix.cc }}
+
+      - name: Build and package
+        env:
+          CC: ${{ matrix.cc }}
+        run: |
+          asciiverse/build.sh
+          objdump -p out/gomoku.exe | sed -n 's/^[[:space:]]*DLL Name: /  /p'
+          asciiverse/package.sh ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4

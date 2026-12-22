@@ -50,6 +50,12 @@ and caesar because they are not games.
   `USER` before `getlogin`, which reads the login from the system and
   ignores them, so a player can choose the name the tables show.
 
+- **Windows** (x64 and ARM64, since v3.3+20250718-av.3). One source
+  change, `common/util.c`: on Windows, saved games and score files go to
+  `%APPDATA%` (scores in `%APPDATA%\bsdgames`), after `XDG_DATA_HOME` and
+  before `HOME`, which Windows does not usually set. Everything else is
+  in the build, so Unix builds are as before.
+
 ## Packaging (new files)
 
 - `asciiverse/games.txt`: the catalog id and program of each game.
@@ -59,7 +65,30 @@ and caesar because they are not games.
   the shared UI code uses.
 - `asciiverse/package.sh`: one archive per game and target in `dist/`, the
   binary at the top beside its man page, LICENSE, README.md and the game's
-  own LICENSE.
+  own LICENSE. On Windows the archive is a .zip and the binary
+  `<program>.exe`.
+- `asciiverse/build.sh`, on Windows (MSYS2): runs `configure` for
+  `config.h` only, then compiles each game with the shared code directly
+  (upstream's Makefile is for Unix), `-std=gnu11`, against PDCurses,
+  linked statically.
+- `asciiverse/win-pdcurses.sh`: PDCurses 3.9 (public domain, wincon port,
+  wide characters and UTF-8 on), pinned by its commit, built for the
+  Windows build.
+- `asciiverse/windows/`: what the games need from POSIX that MinGW
+  lacks, Windows build only. `compat.h` is included before every file:
+  curses' wide-character calls on (`NCURSES_WIDECHAR`), the Unix signals
+  Windows never raises given numbers `signal()` refuses, `mkdir` without
+  a mode, `readv`/`writev`, `flock` (Windows file locks), `getlogin`
+  (`%USERNAME%`), `gethostname` (`%COMPUTERNAME%`, for atc's scores),
+  `sleep`, `clock_gettime`, gomoku's byte order, and a `wgetch` that
+  calls `resize_term(0, 0)` on `KEY_RESIZE`, since PDCurses updates
+  `LINES` and `COLS` only when told and the games redraw for the new size
+  as on Unix. `compat.c` has the functions, and opens files in binary
+  mode (`_fmode`): score files and saves are binary, and text mode would
+  turn their newline bytes into CR LF. `fallback/` holds empty stand-ins
+  for Unix headers MinGW has not got (`sys/uio.h`, `sys/file.h`,
+  `paths.h`, ...) and a `langinfo.h` that says UTF-8, which PDCurses
+  prints.
 - `asciiverse/hangman/words`: hangman's word list, built from SCOWL
   2020.12.07 (sizes 10 to 50, English and American words, lower-case
   only, 61,494 words; release sha256
@@ -71,7 +100,9 @@ and caesar because they are not games.
   `asciiverse/casts/`, reading the screen through pyte.
 - `.github/workflows/release.yml`: static Linux builds in Alpine (x86_64,
   aarch64) and macOS (x86_64, arm64), plus SHA256SUMS, on one of our
-  `v*-av.*` tags. No Windows build yet. macOS builds with
+  `v*-av.*` tags, and Windows x64 (`x86_64-pc-windows-gnu`) and ARM64
+  (`aarch64-pc-windows-gnu`) in MSYS2, UCRT64 with gcc and CLANGARM64
+  with clang (av on Windows ARM takes the ARM64 build before x64). macOS builds with
   `_DARWIN_C_SOURCE` (common.h asks for POSIX 2008, which on macOS hides
   `flock()`) and without `_FORTIFY_SOURCE` (macOS's fortified
   `snprintf()` is a macro, and `ArrayBlock()` hands it two arguments in

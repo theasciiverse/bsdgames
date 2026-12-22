@@ -1,6 +1,6 @@
 #!/bin/sh
 # Packs each game built by build.sh into its own archive for av:
-# dist/<id>-<target>.tar.gz, with the binary at the top beside its man
+# dist/<id>-<target>.tar.gz (.zip with <program>.exe on Windows), with the binary at the top beside its man
 # page, the collection's LICENSE and README.md, and the game's own LICENSE
 # where it has one. hangman also gets its word list (asciiverse/hangman).
 #
@@ -13,9 +13,14 @@ grep -v '^#' asciiverse/games.txt | while read -r id prog; do
   [ -n "$id" ] || continue
   stage="stage/$id"
   rm -rf "$stage" && mkdir -p "$stage"
-  cp "out/$prog" "$prog/$prog.6" LICENSE README.md "$stage/"
+  x=; case $target in *-windows-*) x=.exe ;; esac
+  cp "out/$prog$x" "$prog/$prog.6" LICENSE README.md "$stage/"
   [ -f "$prog/LICENSE" ] && cp "$prog/LICENSE" "$stage/LICENSE.$prog"
   [ -d "asciiverse/$prog" ] && cp "asciiverse/$prog/"* "$stage/"
-  tar -czf "dist/$id-$target.tar.gz" -C "$stage" .
+  if [ -n "$x" ]; then
+    (cd "$stage" && zip -q -r "$OLDPWD/dist/$id-$target.zip" .)
+  else
+    tar -czf "dist/$id-$target.tar.gz" -C "$stage" .
+  fi
 done
 ls dist

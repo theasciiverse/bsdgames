@@ -83,6 +83,14 @@ const char* player_saved_game_dir (char* buf, size_t bufsz)
 	snprintf (buf, bufsz, "%s", datahome);
 	return buf;
     }
+#ifdef _WIN32
+    // Windows (Asciiverse): the roaming application data folder
+    const char* appdata = getenv ("APPDATA");
+    if (appdata) {
+	snprintf (buf, bufsz, "%s", appdata);
+	return buf;
+    }
+#endif
     const char* homedir = getenv ("HOME");
     if (homedir) {
 	snprintf (buf, bufsz, "%s/.local/share", homedir);
