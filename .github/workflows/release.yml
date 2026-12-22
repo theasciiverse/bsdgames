@@ -8,7 +8,8 @@
 # Linux builds run in Alpine and link ncurses statically, so the binaries
 # carry the -musl triple that av looks for first and need no libncurses on
 # the player's machine. macOS links the system ncurses, which every Mac
-# has. Windows x64 and ARM64 build in MSYS2 (UCRT64 gcc, CLANGARM64
+# has; both architectures build on an Intel runner (macos-15-intel), as
+# ARM ones are often short. Windows x64 and ARM64 build in MSYS2 (UCRT64 gcc, CLANGARM64
 # clang) against PDCurses, linked statically, with asciiverse/windows/
 # standing in for the POSIX calls MinGW lacks; their archives are .zip.
 
@@ -65,7 +66,7 @@ jobs:
         include:
           - { target: x86_64-apple-darwin, arch: x86_64 }
           - { target: aarch64-apple-darwin, arch: arm64 }
-    runs-on: macos-15
+    runs-on: macos-15-intel
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
